@@ -14,10 +14,12 @@ const compile = (path, extra = {}) => {
   return exports;
 };
 const { detectDevice } = compile("src/components/download/architecture.ts");
+// 国际版区域桩（国内版开关见 src/lib/deploy-region.ts；国内版另见 cn-region.test.mjs）
+const region = compile("src/lib/deploy-region.ts", { process: { env: {} } });
 const mac = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)", maxTouchPoints: 0 };
 
 test("all download and installation text is available in both languages", () => {
-  const { downloadCopy } = compile("src/components/download/copy.ts");
+  const { downloadCopy } = compile("src/components/download/copy.ts", { require: () => region });
   assert.deepEqual(Object.keys(downloadCopy["zh-CN"]), Object.keys(downloadCopy["en-US"]));
   for (const language of Object.values(downloadCopy)) for (const text of Object.values(language)) assert.ok(text.trim());
 });
@@ -77,8 +79,8 @@ test("download geometry shares 1600px rails without duplicate markers or footer 
 });
 
 test("local cross-site links stay local and production links retain real domains", () => {
-  const dev = compile("src/lib/website-urls.ts", { process: { env: { NODE_ENV: "development" } } });
-  const prod = compile("src/lib/website-urls.ts", { process: { env: { NODE_ENV: "production" } } });
+  const dev = compile("src/lib/website-urls.ts", { process: { env: { NODE_ENV: "development" } }, require: () => region });
+  const prod = compile("src/lib/website-urls.ts", { process: { env: { NODE_ENV: "production" } }, require: () => region });
   assert.equal(dev.downloadUrl, "http://localhost:3002"); assert.equal(dev.marketingUrl, "http://localhost:3001");
   assert.equal(prod.downloadUrl, "https://download.soniva.uk");
 });

@@ -1,0 +1,26 @@
+# 下载中心国内部署（2026-12-08）：download.invela.inwake.cn → 这个容器。
+# 下载中心是 Next 静态导出（out/），不用 node，一个 nginx 只读托管就够；安装包也由它直接发。
+# 服务器上的位置：~/apps/invela-download，由 scripts/deploy-cn.sh 同步过去，别在服务器上手改。
+# 页面：releases/<提交号>/ 各放一份，current 是指向正在用的那份的软链；换版本只改软链，不重启容器。
+# 安装包：files/<tag>/，由 scripts/upload-installers-cn.sh 上传，和页面版本无关。
+# 大门（inwake-website 仓库 gateway/conf.d/invela-download.conf）按容器名 invela-download:80 转发过来。
+
+name: invela-download
+
+services:
+  site:
+    # 大门用的也是这个镜像，服务器上已有，不用再从 Docker Hub 拉
+    image: nginx:alpine
+    container_name: invela-download
+    restart: unless-stopped
+    volumes:
+      # 挂目录不挂单个文件：换文件后容器里能看到新的（单文件挂载会卡在旧 inode，大门踩过）
+      - ./conf:/etc/nginx/conf.d:ro
+      # 整个目录挂进去：current 软链在容器里也能解析到 releases/<版本>/，files/ 也在里面
+      - ./:/srv/site:ro
+    mem_limit: 32m
+    networks: [gateway]
+
+networks:
+  gateway:
+    external: true

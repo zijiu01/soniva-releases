@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import matter from "gray-matter";
 import { stripEmojiNoise } from "@/lib/markdown";
+import { localizeContent } from "@/lib/deploy-region";
+import { localizeSiteUrls } from "@/lib/website-urls";
 
 export type ParsedMarkdown = { data: Record<string, unknown>; content: string };
 
@@ -9,7 +11,9 @@ export type ParsedMarkdown = { data: Record<string, unknown>; content: string };
 export function parseMarkdownFile(filePath: string): ParsedMarkdown {
   const raw = fs.readFileSync(filePath, "utf8");
   const parsed = matter(raw);
-  return { data: parsed.data as Record<string, unknown>, content: parsed.content.replace(/^\s*\n/, "") };
+  // 国内版（2026-12-08）：正文里的品牌字换成月藏 / Invela，海外站网址换成国内站；frontmatter（版本号、文件名）不动
+  const content = localizeContent(localizeSiteUrls(parsed.content), filePath.endsWith(".en.md") ? "en-US" : "zh-CN");
+  return { data: parsed.data as Record<string, unknown>, content: content.replace(/^\s*\n/, "") };
 }
 
 /** 标题优先取正文的 `# ` 一级标题；摘要取第一个 `##` 之前的首段正文（可含引用块）。 */

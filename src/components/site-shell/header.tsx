@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { shellCopy, shellHref, shellNavigation, type ShellSection, type ShellSite } from "./copy";
 import type { PreferenceProps } from "./preferences";
+import { IS_CN, brandName } from "@/lib/deploy-region";
 
 type Props = PreferenceProps & {
   site: ShellSite;
@@ -25,7 +26,7 @@ export function SiteHeader(props: Props) {
   return <header className="sticky top-0 z-[300] shrink-0 border-b border-border bg-background">
     <div className={`${site === "help" ? "help-header-rail" : "site-rail marketing-grid-frame shell-grid-frame"} flex h-14 items-center gap-2 md:h-16`}>
       <Link href={shellHref(site, "home", "/", "logo", locale)} className="soniva-brand flex shrink-0 items-center gap-1" aria-label={t.home}>
-        <SonivaLogo animated /><span className="text-lg font-medium">Soniva</span>
+        <SonivaLogo animated /><span className="text-lg font-medium">{brandName(locale)}{IS_CN && <sup className="text-[0.6em]">™</sup>}</span>
       </Link>
       {props.search && <div className="mx-auto hidden min-w-0 max-w-xl flex-1 px-6 lg:block">{props.search}</div>}
       <nav className={`${props.search ? "hidden 2xl:flex" : "ml-auto hidden xl:flex"} items-center`} aria-label={t.navigation}>

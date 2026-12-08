@@ -16,6 +16,7 @@
 | 下载入口 | 首页与版本详情共用DownloadLink保留匿名计数及同意后GA4；从发布元数据生成GitHub Releases资产地址，不硬编码最新版本。Mac选择arm64/x64；不确定时明确默认Apple、不误判MacIntel；未手工触发真实下载统计 |
 | 自动发版 | ✅ `scripts/publish-release.sh` 一条命令（门禁：版本/产物/sha512/公证实测 → Release+页面+日志+push+ntfy/邮件通知）；2026-09-25 起基座封装 `pnpm dist:mac:ship`＝打包+自动发版一条命令，不依赖 AI 会话/常驻进程；2026-11-12 适配 monorepo：页面数据提交进 SonivaSlots 宿主（防吞检查）→ subtree push 回公开仓库，SONIVA_RELEASES 默认改指 `../../SonivaSlots/soniva-releases`；部署=push 触发 GitHub Pages + Vercel Git 双通道；ntfy 频道在 `.env.local` 的 `NTFY_TOPIC` |
 | 自动更新 | ⬜ latest-mac.yml 随 Release 上传，端到端链路未实测；2026-10-02 起桌面端更新器四态事件匿名写 `desktop_update_events`（见上游仓库 update-telemetry.ts，同一张建表 SQL） |
+| 国内版（2026-12-08） | 🟡 代码与脚本就绪、未上线：区域开关 `NEXT_PUBLIC_DEPLOY_REGION=cn`（月藏/Invela、含觉标志、无谷歌统计与 GitHub 外链、协议读 *.cn.md、页脚含觉科技一栏）；安装包放本站服务器 `files/v<版本>/`，下载按钮只认 `public/releases/cn-hosted.json`；Mac 上 `scripts/upload-installers-cn.sh` 传包并发页面，说明见 `deploy-cn/README.md`。上线前要先扩证书 |
 | 部署 | ✅ GitHub Pages 已启用（build_type=workflow）并部署成功：https://zijiu01.github.io/soniva-releases/ ；曾因 workflow 的 pnpm version 输入与 packageManager 字段冲突失败，已修复 |
 
 ## 上游桌面端（Soniva Desktop）状态

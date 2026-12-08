@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useWebsiteLocale } from "@/hooks/use-website-locale";
+import { localizeCopy } from "@/lib/deploy-region";
 
 export type Locale = "zh-CN" | "en-US";
 export type Dictionary = Record<Locale, Record<string, string>>;
@@ -24,7 +25,7 @@ export function useT(dictionary: Dictionary) {
   );
 }
 
-export const siteCopy: Dictionary = {
+const siteCopyBase: Dictionary = {
   "zh-CN": {
     navHome: "首页",
     navReleases: "版本记录",
@@ -168,3 +169,6 @@ export const siteCopy: Dictionary = {
     consentReject: "Decline",
   },
 };
+
+// 国内版（2026-12-08）品牌换月藏 / Invela；国际版原样返回同一个对象
+export const siteCopy: Dictionary = { "zh-CN": localizeCopy(siteCopyBase["zh-CN"], "zh-CN"), "en-US": localizeCopy(siteCopyBase["en-US"], "en-US") };

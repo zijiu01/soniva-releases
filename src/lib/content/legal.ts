@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { extractHeadings, stripLeadingTitle } from "@/lib/markdown";
+import { IS_CN } from "@/lib/deploy-region";
 
 const legalDir = path.join(process.cwd(), "public", "legal");
 
@@ -28,7 +29,9 @@ export function getLegalDocument(id: string): Record<LegalLocale, LegalDocumentD
 }
 
 function readFile(id: string, locale: LegalLocale): string {
-  const file = locale === "en-US" ? `${id}.en.md` : `${id}.md`;
+  // 国内版（2026-12-08）读 <id>.cn.md（运营方含觉科技，照录 Soniva 仓库 web/docs/marketing-site-content/legal/），
+  // 中英两种界面都读它，和官网国内版一样；英文译文没出来前显示中文
+  const file = IS_CN ? `${id}.cn.md` : locale === "en-US" ? `${id}.en.md` : `${id}.md`;
   const full = path.join(legalDir, file);
   if (!fs.existsSync(full)) return "";
   return fs.readFileSync(full, "utf8");
@@ -36,7 +39,7 @@ function readFile(id: string, locale: LegalLocale): string {
 
 function parse(markdown: string): LegalDocumentData {
   const lines = markdown.replace(/\r/g, "").split("\n");
-  const title = lines.find((line) => line.startsWith("# "))?.slice(2).trim() ?? "Soniva";
+  const title = lines.find((line) => line.startsWith("# "))?.slice(2).trim() ?? (IS_CN ? "月藏" : "Soniva");
   const body = stripLeadingTitle(markdown);
   const headings = extractHeadings(body);
   const bodyLines = body.split("\n");

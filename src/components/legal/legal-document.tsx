@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MarkdownContent } from "@/components/markdown/markdown-content";
 import { useWebsiteLocale } from "@/hooks/use-website-locale";
 import { siteCopy, useT } from "@/lib/i18n";
+import { brandName } from "@/lib/deploy-region";
 import type { LegalDocumentData } from "@/lib/content/legal";
 
 export type LegalSource = "terms" | "privacy" | "refund-policy";
@@ -58,7 +59,7 @@ export function LegalDocument({ source, doc }: Props) {
     <article className="mx-auto max-w-none px-5 sm:px-8">
       <div className="section-pad-sm grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">Soniva / {t(categoryKey[source])}</p>
+          <p className="text-sm text-muted-foreground">{brandName(locale)} / {t(categoryKey[source])}</p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{data.title}</h1>
           {data.effectiveDate && <p className="mt-4 text-sm text-muted-foreground">{data.effectiveDate}</p>}
           <div className="mt-10 max-w-3xl">

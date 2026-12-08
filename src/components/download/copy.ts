@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/lib/i18n";
+import { IS_CN, localizeCopy } from "@/lib/deploy-region";
 
-export const downloadCopy: Dictionary = {
+const base: Dictionary = {
   "zh-CN": {
     title: "下载 Soniva", eyebrow: "Soniva 桌面端", lead: "素材存在你自己的硬盘上，AI 就长在库上。",
     version: "当前版本", mac: "macOS & Windows", cardTitle: "下载 Mac 版", apple: "Apple 芯片", intel: "Intel 芯片",
@@ -40,3 +41,14 @@ export const downloadCopy: Dictionary = {
     nextHelp: "First launch & library setup", extension: "Get the browser extension", timelineTitle: "Always moving forward", timelineLead: "Every release and real development update, in one place.",
   },
 };
+
+// 国内版（2026-12-08）：品牌换月藏 / Invela；安装包在本站服务器，不走 GitHub。
+// 安装包和装好的应用名字仍叫 Soniva，拖拽那一步照实说，免得用户在安装窗口里找不到「月藏」。
+const cnOverrides: Dictionary = {
+  "zh-CN": { packageNote: "安装包由含觉科技发布，国内直连下载。", detail2: "将 Soniva（月藏的应用名）拖到 Applications 文件夹。" },
+  "en-US": { packageNote: "Installers are published by Inwake and served from mainland China.", detail2: "Move Soniva (Invela’s app name) into your Applications folder." },
+};
+
+export const downloadCopy: Dictionary = IS_CN
+  ? { "zh-CN": { ...localizeCopy(base["zh-CN"], "zh-CN"), ...cnOverrides["zh-CN"] }, "en-US": { ...localizeCopy(base["en-US"], "en-US"), ...cnOverrides["en-US"] } }
+  : base;

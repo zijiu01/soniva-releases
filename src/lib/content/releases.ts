@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseMarkdownFile, extractTitleAndSummary } from "@/lib/content/parse";
 import { stripLeadingTitle } from "@/lib/markdown";
 import { releaseAssetUrl } from "@/lib/site";
+import { IS_CN } from "@/lib/deploy-region";
 import type { ReleaseChannel, ReleaseDownload, ReleaseEntry } from "@/lib/content/types";
 
 const releasesDir = path.join(process.cwd(), "public", "releases");
@@ -18,6 +19,16 @@ type FrontmatterDownload = {
   url?: string;
 };
 
+/** 国内版（2026-12-08）：下载条目只认 cn-hosted.json（版本 → 已传到国内服务器的文件），由 scripts/upload-installers-cn.sh
+ *  上传成功后写入。不在清单里的版本照常显示更新说明，下载处显示「安装包暂未开放」，不给一个点了 404 的链接；
+ *  国内传了而 GitHub 没传的平台（比如 0.1.27 的 Windows 包）也能出下载按钮。 */
+function cnHosted(version: string): FrontmatterDownload[] | null {
+  const file = path.join(releasesDir, "cn-hosted.json");
+  if (!fs.existsSync(file)) return null;
+  const all = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, FrontmatterDownload[]>;
+  return all[version] ?? null;
+}
+
 function readLocale(version: string, locale: Locale) {
   const file = locale === "en-US" ? `${version}.en.md` : `${version}.md`;
   const full = path.join(releasesDir, file);
@@ -29,13 +40,15 @@ function readLocale(version: string, locale: Locale) {
   return parseMarkdownFile(full);
 }
 
-function buildDownloads(data: Record<string, unknown>, tag: string, channel: ReleaseChannel): ReleaseDownload[] {
-  const list = Array.isArray(data.downloads) ? (data.downloads as FrontmatterDownload[]) : [];
+function buildDownloads(data: Record<string, unknown>, tag: string, channel: ReleaseChannel, version: string): ReleaseDownload[] {
+  const front = Array.isArray(data.downloads) ? (data.downloads as FrontmatterDownload[]) : [];
+  const hosted = IS_CN ? cnHosted(version) : front;
+  const list = hosted ?? front;
   return list
     .filter((item) => item && item.filename)
     .map((item, index) => {
       const filename = String(item.filename);
-      const href = channel === "released" ? item.url || releaseAssetUrl(tag, filename) : null;
+      const href = channel !== "released" || !hosted ? null : IS_CN ? releaseAssetUrl(tag, filename) : item.url || releaseAssetUrl(tag, filename);
       return {
         id: item.id ? String(item.id) : `asset-${index + 1}`,
         platform: item.platform ? String(item.platform) : "",
@@ -65,7 +78,7 @@ function readRelease(version: string): ReleaseEntry | null {
     titleEn: data.headline ? String(data.headline) : enHead.title,
     summaryZh: zhHead.summary,
     summaryEn: enHead.summary,
-    downloads: buildDownloads(data, tag, channel),
+    downloads: buildDownloads(data, tag, channel, data.version ? String(data.version) : version),
   };
 }
 
