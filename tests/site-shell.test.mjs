@@ -30,9 +30,16 @@ test("all four presentation sites have the same six navigation items", () => {
 });
 
 test("cross-site links have source and preserve product anchor", () => {
-  const url = new URL(api.shellHref("plugin", "home", "/#product", "header"));
-  assert.equal(url.searchParams.get("from"), "plugin-header");
+  const url = new URL(api.shellHref("download", "home", "/#product", "header"));
+  assert.equal(url.searchParams.get("from"), "download-header");
   assert.equal(url.hash, "#product");
+  // 插件页 2026-12-09 并进官网 /plugin：下载中心跳插件是跨站带来源；官网视角（site=plugin）同源是站内链接
+  const toPlugin = new URL(api.shellHref("download", "plugin", "/plugin", "header"));
+  assert.equal(toPlugin.searchParams.get("from"), "download-header");
+  assert.equal(toPlugin.pathname, "/plugin");
+  assert.equal(api.shellHref("plugin", "home", "/#product", "header"), "/#product");
+  assert.equal(api.shellNavigation("download", "header").find((x) => x.id === "plugin").href,
+    "https://www.soniva.uk/plugin?from=download-header");
   assert.equal(api.shellHref("help", "home", "/pricing", "header"), "/pricing");
   assert.equal(new URL(api.shellHref("home", "download", "/", "footer")).hostname, "download.soniva.uk");
 });

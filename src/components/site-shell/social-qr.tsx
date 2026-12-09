@@ -4,25 +4,28 @@ import type { ShellLocale } from "./copy";
 /*
  * 页脚的四个二维码：码放在白底小方块里，名字写在下面（同企业官网页脚 qr-codes.tsx）。
  * 白底是故意写死的：深色模式下码也要黑白分明才扫得出来，不跟主题走。
- * 四个码挨在一起，手机一扫容易把几个都框进去（2026-12-09 用户反馈）：鼠标停在哪个码上（键盘 Tab 到也一样），
- * 就把那一个往上放大到 2.5 倍、盖在别的上面，其余三个淡下去，这时只扫得到放大的那个。
- * 往上放大是因为页脚在页面最底下，往下放会被裁掉；窄屏碰不到悬停，就是原样四个小码。
+ * 四个码挨在一起，手机一扫容易把几个都框进去，所以鼠标停在哪个码的方块里，其余三个就盖一层磨砂
+ * （同企业官网页头 bg-paper/85 backdrop-blur-md），只是变淡的话手机还是认得出来。键盘 Tab 到某个码也一样。
+ * 2026-12-09 用户定：不弹大码，只盖磨砂；而且只有鼠标进了方块边框才算，名字、码和码之间的空隙都不触发
+ * （用 :has() 判断「有没有哪个方块被悬停」，不用整排 ul 的 hover，原来鼠标在下面老远就触发了）。
  */
 export function SocialQr({ locale, accounts = SOCIAL_ACCOUNTS }: { locale: ShellLocale; accounts?: SocialAccount[] }) {
-  return <ul className="group/qr flex flex-wrap gap-4">{accounts.map((account, index) => {
-    const code = <span className="block rounded-md bg-white p-1.5 ring-1 ring-border">
+  return <ul className="group/qr flex flex-wrap gap-4">{accounts.map((account) => {
+    const name = account.name[locale];
+    // qr-box 就是那个方块，悬停判断只认它
+    const box = "qr-box group/box relative block overflow-hidden rounded-md bg-white p-1.5 ring-1 ring-border outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    const inner = <>
       {/* eslint-disable-next-line @next/next/no-img-element -- 二维码是静态小图，不走图片优化 */}
-      <img src={account.qr} alt={account.name[locale]} loading="lazy" className="block size-20" />
-    </span>;
-    // 放大的是这一层：悬停或键盘聚焦在这一个上时放大，盖在别的上面。最右边那个贴着页面边，往左上放大，免得撑出横向滚动条
-    const origin = index === accounts.length - 1 ? "origin-bottom-right" : "origin-bottom";
-    const zoom = `relative z-0 block ${origin} outline-none transition-transform duration-200 ease-out hover:z-20 hover:scale-[2.5] focus-visible:z-20 focus-visible:scale-[2.5] motion-reduce:transition-none [&>span]:transition-shadow hover:[&>span]:shadow-xl focus-visible:[&>span]:shadow-xl`;
-    return <li key={account.id} className="relative transition-opacity duration-200 group-hover/qr:opacity-40 group-focus-within/qr:opacity-40 hover:opacity-100! focus-within:opacity-100!">
+      <img src={account.qr} alt={name} loading="lazy" className="block size-20" />
+      {/* 磨砂层：别的方块被悬停或聚焦时盖上，自己被悬停或聚焦时不盖 */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-background/85 opacity-0 backdrop-blur-md transition-opacity duration-200 group-has-[.qr-box:hover]/qr:opacity-100 group-has-[.qr-box:focus-visible]/qr:opacity-100 group-hover/box:opacity-0! group-focus-visible/box:opacity-0! motion-reduce:transition-none" />
+    </>;
+    return <li key={account.id}>
       <figure className="flex flex-col items-center gap-2">
         {account.url
-          ? <a href={account.url} target="_blank" rel="noopener noreferrer" className={zoom}>{code}</a>
-          : <span tabIndex={0} className={zoom}>{code}</span>}
-        <figcaption className="text-xs text-muted-foreground">{account.name[locale]}</figcaption>
+          ? <a href={account.url} target="_blank" rel="noopener noreferrer" className={box}>{inner}</a>
+          : <span tabIndex={0} className={box}>{inner}</span>}
+        <figcaption className="text-xs text-muted-foreground">{name}</figcaption>
       </figure>
     </li>;
   })}</ul>;

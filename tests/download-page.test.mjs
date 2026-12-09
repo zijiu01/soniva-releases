@@ -13,7 +13,8 @@ const compile = (path, extra = {}) => {
   }).outputText, { exports, ...extra });
   return exports;
 };
-const { detectDevice } = compile("src/components/download/architecture.ts");
+// architecture.ts import 了 react（detectDevice 本身是纯函数用不到），给个空桩让它能加载
+const { detectDevice } = compile("src/components/download/architecture.ts", { require: (name) => (name === "react" ? { useEffect: () => {}, useState: (v) => [v, () => {}] } : {}) });
 // 国际版区域桩（国内版开关见 src/lib/deploy-region.ts；国内版另见 cn-region.test.mjs）
 const region = compile("src/lib/deploy-region.ts", { process: { env: { NEXT_PUBLIC_DEPLOY_REGION: "global" } } });
 const mac = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)", maxTouchPoints: 0 };
@@ -52,7 +53,7 @@ test("new download assembly uses published release data and preserves original i
   assert.match(page, /getReleases\(\)\.find/); assert.match(page, /release\.channel === "released"/);
   assert.ok(page.indexOf("<DownloadHero") < page.indexOf("<InstallSteps"));
   assert.ok(page.indexOf("<InstallSteps") < page.indexOf("<TimelineView"));
-  const card = read("src/components/download/mac-download-card.tsx");
+  const card = read("src/components/download/download-card.tsx"); // 5fb6c297 改名（Mac/Windows 双形态卡片）
   assert.match(card, /<DownloadLink/); assert.match(card, /manuallySelected\.current/);
   assert.match(card, /device === "other"/); assert.match(card, /aria-pressed/);
   assert.match(card, /\/docs\/install-macos\//);
@@ -69,7 +70,7 @@ test("download geometry shares 1600px rails without duplicate markers or footer 
   assert.match(frame, /--site-max-width: 1600px/);
   assert.match(frame, /repeating-linear-gradient\(315deg/);
   assert.doesNotMatch(read("src/app/layout.tsx"), /GridJunctionOverlay/);
-  assert.match(read("src/components/download/mac-download-card.tsx"), /RiAppleFill, RiWindowsFill/);
+  assert.match(read("src/components/download/download-card.tsx"), /RiAppleFill, RiWindowsFill/);
   const globals = read("src/app/globals.css");
   assert.match(globals, /@import "\.\/site-theme.css"/);
   assert.doesNotMatch(globals, /\.marketing-grid-frame::before|--foreground:/);

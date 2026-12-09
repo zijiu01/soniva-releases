@@ -21,8 +21,8 @@ export function SiteHeader(props: Props) {
   const { locale, site, active, onProduct, onDownload } = props;
   const t = shellCopy[locale];
   const nav = shellNavigation(site, "header", locale);
-  // 下载中心、插件站是另外的站，两版都新开窗口（国内版 2026-12-08 起也都有自己的站）
-  const detached = (id: ShellSection) => id === "download" || id === "plugin";
+  // 下载中心是另外的站，两版都新开窗口；插件页 2026-12-09 并进官网 /plugin，不再算分离站
+  const detached = (id: ShellSection) => id === "download";
   return <header className="sticky top-0 z-[300] shrink-0 border-b border-border bg-background">
     <div className={`${site === "help" ? "help-header-rail" : "site-rail marketing-grid-frame shell-grid-frame"} flex h-14 items-center gap-2 md:h-16`}>
       <Link href={shellHref(site, "home", "/", "logo", locale)} className="soniva-brand flex shrink-0 items-center gap-1" aria-label={t.home}>
