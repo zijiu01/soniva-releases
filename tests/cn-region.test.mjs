@@ -19,6 +19,14 @@ function load(region) {
   return { deployRegion, urls, site, copy };
 }
 
+test("不设开关默认就是月藏版（2026-12-08 Soniva 停用，同官网）", () => {
+  const { deployRegion, urls } = load(undefined);
+  assert.equal(deployRegion.IS_CN, true);
+  assert.equal(deployRegion.brandName("en-US"), "Invela");
+  assert.equal(deployRegion.localizeBrand("SONIVA · 下载"), "INVELA · 下载", "全大写眉标中文页也换英文名");
+  assert.equal(urls.downloadUrl, "https://download.invela.inwake.cn");
+});
+
 test("国内版：地址全指 invela.inwake.cn，安装包从本站下载，不链 GitHub", () => {
   const { urls, site } = load("cn");
   assert.equal(urls.marketingUrl, "https://invela.inwake.cn");
@@ -48,7 +56,7 @@ test("国内版下载文案：标题月藏，拖拽那一步照实说应用名�
 });
 
 test("国际版原样", () => {
-  const { urls, site, copy } = load(undefined);
+  const { urls, site, copy } = load("global");
   assert.equal(urls.downloadUrl, "https://download.soniva.uk");
   assert.equal(site.site.appUrl, "https://app.soniva.uk");
   assert.equal(copy.downloadCopy["zh-CN"].title, "下载 Soniva");

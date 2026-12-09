@@ -408,7 +408,7 @@ cd "$REPO_ROOT"
 # 真实报错再 die，成功时保持安静。
 RUN_LOG=$(mktemp)
 pnpm verify >"$RUN_LOG" 2>&1 || { tail -n 40 "$RUN_LOG"; rm -f "$RUN_LOG"; die 5 "pnpm verify（typecheck/lint）失败（上方为真实报错）"; }
-pnpm build >"$RUN_LOG" 2>&1 || { tail -n 40 "$RUN_LOG"; rm -f "$RUN_LOG"; die 5 "pnpm build 失败（上方为真实报错）"; }
+NEXT_PUBLIC_DEPLOY_REGION=global pnpm build >"$RUN_LOG" 2>&1 || { tail -n 40 "$RUN_LOG"; rm -f "$RUN_LOG"; die 5 "pnpm build 失败（上方为真实报错）"; }
 rm -f "$RUN_LOG"
 ok "typecheck/lint/build 全部通过"
 # ---------- 7. 同步公开仓库（2026-11-12 起源码迁入 SonivaSlots monorepo）----------

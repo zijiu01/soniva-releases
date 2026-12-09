@@ -15,7 +15,7 @@ const compile = (path, extra = {}) => {
 };
 const { detectDevice } = compile("src/components/download/architecture.ts");
 // 国际版区域桩（国内版开关见 src/lib/deploy-region.ts；国内版另见 cn-region.test.mjs）
-const region = compile("src/lib/deploy-region.ts", { process: { env: {} } });
+const region = compile("src/lib/deploy-region.ts", { process: { env: { NEXT_PUBLIC_DEPLOY_REGION: "global" } } });
 const mac = { platform: "MacIntel", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X)", maxTouchPoints: 0 };
 
 test("all download and installation text is available in both languages", () => {

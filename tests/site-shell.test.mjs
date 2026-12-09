@@ -11,21 +11,21 @@ const language = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL("../src/lib/website-language.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText, { exports: language, URL });
-// 国际版区域桩（国内版开关见 src/lib/deploy-region.ts）
+// 这里测的是国际版（显式 global；不设开关默认已是月藏版，见 cn-region.test.mjs）
 const region = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL("../src/lib/deploy-region.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText, { exports: region, process: { env: {} } });
+}).outputText, { exports: region, process: { env: { NEXT_PUBLIC_DEPLOY_REGION: "global" } } });
 const origins = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL("../src/lib/website-urls.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText, { exports: origins, process: { env: { NODE_ENV: "production" } }, require: () => region });
 vm.runInNewContext(output, { exports: api, URL, require: (name) => name.includes("website-urls") ? origins : name.includes("deploy-region") ? region : language });
 
-test("all four presentation sites have the same five navigation items", () => {
+test("all four presentation sites have the same six navigation items", () => {
   for (const site of ["home", "help", "download", "plugin"]) {
     assert.deepEqual(Array.from(api.shellNavigation(site, "header"), (x) => x.id),
-      ["product", "pricing", "download", "help", "plugin"]);
+      ["product", "scenes", "pricing", "download", "help", "plugin"]);
   }
 });
 

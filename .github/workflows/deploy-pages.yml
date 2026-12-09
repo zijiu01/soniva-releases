@@ -18,6 +18,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
+      # 默认已改成月藏版（2026-12-08 Soniva 停用，同官网）；这里是国际版 download.soniva.uk，显式回旧版，停不停发由用户定
+      NEXT_PUBLIC_DEPLOY_REGION: global
       # 项目站点默认部署在 /<repo>/；自定义域名时在仓库变量里覆盖该值。
       NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH || format('/{0}', github.event.repository.name) }}
       NEXT_PUBLIC_GITHUB_REPO: ${{ github.repository }}

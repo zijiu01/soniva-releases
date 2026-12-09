@@ -27,7 +27,7 @@ function setup(hostname = "www.soniva.uk") {
     }).outputText;
     const exports = {};
     vm.runInNewContext(output, {
-      exports, window, document, Event, localStorage: { removeItem() {} }, process: { env: {} },
+      exports, window, document, Event, localStorage: { removeItem() {} }, process: { env: { NEXT_PUBLIC_DEPLOY_REGION: "global" } },
       require: (path) => load(path.replace("./", "")),
     });
     modules.set(name, exports);
