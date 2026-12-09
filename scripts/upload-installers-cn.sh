@@ -36,10 +36,10 @@ while IFS='|' read -r name id platform arch; do
   if [ -f "$OUT/$name" ]; then FOUND+="$name|$id|$platform|$arch"$'\n'; fi
 done <<< "$CANDIDATES"
 [ -n "$FOUND" ] || { echo "❌ $OUT 里没有 $VER 的安装包"; exit 1; }
-echo "── 找到 $(printf '%s' "$FOUND" | grep -c .) 个安装包（$OUT）："
+echo "── 找到 $(printf '%s' "$FOUND" | grep -c .) 个安装包（${OUT}）："
 printf '%s' "$FOUND" | cut -d'|' -f1 | sed 's/^/   /'
 
-echo "── 1/3 上传到 $SERVER:$REMOTE（断点续传，中断了重跑本脚本即可接着传）"
+echo "── 1/3 上传到 $SERVER:${REMOTE}（断点续传，中断了重跑本脚本即可接着传）"
 ssh "$SERVER" "mkdir -p $REMOTE"
 while IFS='|' read -r name _; do
   [ -n "$name" ] || continue

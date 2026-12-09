@@ -51,7 +51,7 @@ else
   echo "清单是空的：页面上不会有下载按钮（显示「安装包暂未开放」）"
 fi
 
-echo "── 2/4 构建国内版（$TAG）"
+echo "── 2/4 构建国内版（${TAG}）"
 rm -rf out
 NEXT_PUBLIC_DEPLOY_REGION=cn pnpm build
 grep -q "月藏" out/index.html || { echo "❌ 构建出来的首页里没有「月藏」，不像国内版，停下"; exit 1; }
