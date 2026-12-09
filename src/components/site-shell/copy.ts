@@ -1,5 +1,5 @@
 import { withWebsiteLanguage } from "@/lib/website-language";
-import { marketingUrl, appUrl, downloadUrl } from "@/lib/website-urls";
+import { marketingUrl, appUrl, downloadUrl, pluginUrl } from "@/lib/website-urls";
 import { localizeBrand } from "@/lib/deploy-region";
 export type ShellLocale = "zh-CN" | "en-US";
 export type ShellSite = "home" | "help" | "download" | "plugin";
@@ -28,8 +28,7 @@ export const shellCopy = {
 
 const origins = {
   home: marketingUrl, help: marketingUrl,
-  // 插件页 2026-12-09 并进官网 /plugin，和官网同源
-  download: downloadUrl, plugin: marketingUrl,
+  download: downloadUrl, plugin: pluginUrl,
   app: appUrl,
 };
 
@@ -49,6 +48,6 @@ export function shellNavigation(site: ShellSite, position: string, locale?: Shel
     { id: "pricing", href: shellHref(site, "home", "/pricing", position, locale) },
     { id: "download", href: shellHref(site, "download", "/", position, locale) },
     { id: "help", href: shellHref(site, "help", "/help", position, locale) },
-    { id: "plugin", href: shellHref(site, "plugin", "/plugin", position, locale) },
+    { id: "plugin", href: shellHref(site, "home", "/plugin", position, locale) },
   ] satisfies { id: ShellSection; href: string }[];
 }

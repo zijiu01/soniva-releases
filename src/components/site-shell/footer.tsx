@@ -17,7 +17,7 @@ export function SiteFooter(props: Props) {
   const columns = [
     { title: t.product, links: [
       { label: t.desktop, href: link("download", "/"), download: true, external: true },
-      { label: t.browser, href: link("app", "/") }, { label: t.plugin, href: link("plugin", "/"), external: true },
+      { label: t.browser, href: link("app", "/") }, { label: t.plugin, href: link("home", "/plugin"), external: true },
       { label: t.scenes, href: link("home", "/scenes") }, { label: t.pricing, href: link("home", "/pricing") },
     ] },
     { title: t.helpColumn, links: [

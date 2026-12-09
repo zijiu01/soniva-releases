@@ -31,12 +31,12 @@ test("国内版：地址全指 invela.inwake.cn，安装包从本站下载，不
   const { urls, site } = load("cn");
   assert.equal(urls.marketingUrl, "https://invela.inwake.cn");
   assert.equal(urls.appUrl, "https://app.invela.inwake.cn");
-  assert.equal(urls.pluginUrl, "https://invela.inwake.cn/plugin", "插件页 2026-12-09 并进官网，不再有独立插件站");
+  assert.equal(urls.pluginUrl, "https://invela.inwake.cn/plugin"); // 插件站 2026-12-09 并进官网
   assert.equal(urls.downloadUrl, "https://download.invela.inwake.cn");
   assert.equal(site.releaseAssetUrl("v0.1.27", "Soniva-0.1.27-arm64.dmg"), "https://download.invela.inwake.cn/files/v0.1.27/Soniva-0.1.27-arm64.dmg");
   assert.equal(site.releasesPageUrl(), null);
   assert.equal(site.site.appUrl, "https://app.invela.inwake.cn");
-  assert.equal(urls.localizeSiteUrls("见 https://plugin.soniva.uk/ 和 https://plugin.invela.inwake.cn/privacy"), "见 https://invela.inwake.cn/plugin/ 和 https://invela.inwake.cn/plugin/privacy");
+  assert.equal(urls.localizeSiteUrls("见 https://plugin.soniva.uk/ 和 https://www.soniva.uk"), "见 https://invela.inwake.cn/plugin/ 和 https://invela.inwake.cn");
 });
 
 test("国内版：正文换品牌字，但安装包名、应用名、网址不动", () => {
